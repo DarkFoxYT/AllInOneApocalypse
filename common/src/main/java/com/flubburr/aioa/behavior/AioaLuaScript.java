@@ -1,17 +1,17 @@
 package com.flubburr.aioa.behavior;
 
-import org.luaj.vm2.Globals;
-import org.luaj.vm2.Lua;
-import org.luaj.vm2.LuaClosure;
-import org.luaj.vm2.LuaError;
-import org.luaj.vm2.LuaFunction;
-import org.luaj.vm2.LuaValue;
-import org.luaj.vm2.Prototype;
-import org.luaj.vm2.Varargs;
-import org.luaj.vm2.compiler.LuaC;
-import org.luaj.vm2.lib.DebugLib;
-import org.luaj.vm2.lib.OneArgFunction;
-import org.luaj.vm2.lib.TwoArgFunction;
+import com.flubburr.aioa.internal.luaj.vm2.Globals;
+import com.flubburr.aioa.internal.luaj.vm2.Lua;
+import com.flubburr.aioa.internal.luaj.vm2.LuaClosure;
+import com.flubburr.aioa.internal.luaj.vm2.LuaError;
+import com.flubburr.aioa.internal.luaj.vm2.LuaFunction;
+import com.flubburr.aioa.internal.luaj.vm2.LuaValue;
+import com.flubburr.aioa.internal.luaj.vm2.Prototype;
+import com.flubburr.aioa.internal.luaj.vm2.Varargs;
+import com.flubburr.aioa.internal.luaj.vm2.compiler.LuaC;
+import com.flubburr.aioa.internal.luaj.vm2.lib.DebugLib;
+import com.flubburr.aioa.internal.luaj.vm2.lib.OneArgFunction;
+import com.flubburr.aioa.internal.luaj.vm2.lib.TwoArgFunction;
 
 import java.io.IOException;
 import java.io.StringReader;

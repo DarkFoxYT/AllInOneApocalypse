@@ -186,6 +186,7 @@ public final class AioaConfig {
     }
 
     public static final class DaySurfaceSpawns {
+        public static final int MAX_HEIGHT_OFFSET = 256;
         private static final List<String> DEFAULT_APOCALYPSE_MOB_IDS = List.of(
                 "minecraft:zombie",
                 "minecraft:husk",
@@ -213,6 +214,9 @@ public final class AioaConfig {
         public int spawnAttemptsPerPlayer = 2;
         public int minSpawnDistance = 24;
         public int maxSpawnDistance = 56;
+        public boolean limitSpawnHeight = false;
+        public int minSpawnHeightOffset = -8;
+        public int maxSpawnHeightOffset = 8;
         public int maxNearbyManagedMobs = 20;
         public List<String> allowedBiomeIds = new ArrayList<>();
         public List<String> refinedAiEntityIds = new ArrayList<>(DEFAULT_APOCALYPSE_MOB_IDS);
@@ -246,6 +250,9 @@ public final class AioaConfig {
             copy.spawnAttemptsPerPlayer = this.spawnAttemptsPerPlayer;
             copy.minSpawnDistance = this.minSpawnDistance;
             copy.maxSpawnDistance = this.maxSpawnDistance;
+            copy.limitSpawnHeight = this.limitSpawnHeight;
+            copy.minSpawnHeightOffset = this.minSpawnHeightOffset;
+            copy.maxSpawnHeightOffset = this.maxSpawnHeightOffset;
             copy.maxNearbyManagedMobs = this.maxNearbyManagedMobs;
             copy.allowedBiomeIds = new ArrayList<>(this.allowedBiomeIds);
             copy.refinedAiEntityIds = new ArrayList<>(this.refinedAiEntityIds);
@@ -263,6 +270,8 @@ public final class AioaConfig {
             this.spawnAttemptsPerPlayer = Math.max(1, Math.min(16, this.spawnAttemptsPerPlayer));
             this.minSpawnDistance = Math.max(8, this.minSpawnDistance);
             this.maxSpawnDistance = Math.max(this.minSpawnDistance + 8, this.maxSpawnDistance);
+            this.minSpawnHeightOffset = Math.max(-MAX_HEIGHT_OFFSET, Math.min(MAX_HEIGHT_OFFSET, this.minSpawnHeightOffset));
+            this.maxSpawnHeightOffset = Math.max(this.minSpawnHeightOffset, Math.min(MAX_HEIGHT_OFFSET, this.maxSpawnHeightOffset));
             this.maxNearbyManagedMobs = Math.max(1, this.maxNearbyManagedMobs);
             if (this.zombieVariantMode == null) {
                 this.zombieVariantMode = this.removeBabyVariants ? ZombieVariantMode.REGULAR_ONLY : ZombieVariantMode.REGULAR_AND_BABY;

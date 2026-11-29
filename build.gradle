@@ -4,6 +4,8 @@ plugins {
     id 'com.modrinth.minotaur' version '2.+' apply(false)
 }
 
+apply from: 'gradle/private-lua.gradle'
+
 def requestedReleaseVersion = providers.gradleProperty('releaseVersion').orNull
 def requestedReleaseChangelog = providers.gradleProperty('releaseChangelog').orNull
 

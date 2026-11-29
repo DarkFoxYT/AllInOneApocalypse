@@ -15,8 +15,8 @@ from build_target import PROFILES, ROOT, available_loaders
 API = "https://api.modrinth.com/v2"
 PROJECT = "u1nPcVyt"
 FABRIC_API = "P7dR8mSH"
-CHANGELOG = ("Rebuilt the behavior editor, fixed tutorial and mob picker navigation, and added Lua scripting "
-             "with recoverable drafts. Includes refined zombie pursuit and Horde coordination.")
+CHANGELOG = ("Added optional player-relative height limits for managed spawns and fixed the LuaJ startup "
+             "conflict with mods such as Timeless and Classics Zero.")
 
 
 def request(path, token, body=None, boundary=None):
@@ -35,7 +35,9 @@ def versions(game, token):
 def publish(game, loader, release, token):
     path = ROOT / f"build/releases/{release}/{game}/aioa-{loader}-{game}-{release}.jar"
     with zipfile.ZipFile(path) as package:
-        if package.testzip() or "org/luaj/vm2/LuaValue.class" not in package.namelist():
+        entries = package.namelist()
+        if (package.testzip() or "com/flubburr/aioa/internal/luaj/vm2/LuaValue.class" not in entries
+                or any(name.startswith("org/luaj/") for name in entries)):
             raise ValueError(f"Incomplete release artifact: {path}")
     existing = versions(game, token)
     number = f"{release}+mc{game}-{loader}"

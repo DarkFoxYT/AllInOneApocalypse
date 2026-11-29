@@ -5,7 +5,7 @@ import com.flubburr.aioa.api.AioaBehaviorApi;
 import com.flubburr.aioa.compat.AioaEntityHelper;
 import com.flubburr.aioa.compat.AioaRegistryCompat;
 import com.flubburr.aioa.config.AioaConfigManager;
-import org.luaj.vm2.LuaValue;
+import com.flubburr.aioa.internal.luaj.vm2.LuaValue;
 import com.flubburr.aioa.mixin.accessor.MobAccessor;
 import com.flubburr.aioa.spawn.AioaZombieBehaviour;
 import net.minecraft.core.registries.BuiltInRegistries;

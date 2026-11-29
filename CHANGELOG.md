@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1
+
+- Added optional player-relative height limits for managed spawns, including groups on indoor floors.
+- Isolated AIOA's LuaJ runtime to fix the startup conflict with mods such as Timeless and Classics Zero.
+
 ## 0.2.1 (Unreleased)
 
 - Mob right-click import now creates and focuses a separate graph tab instead of replacing the creator's current graph.

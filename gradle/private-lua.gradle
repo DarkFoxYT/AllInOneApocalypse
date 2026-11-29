@@ -1,0 +1,36 @@
+repositories { mavenCentral() }
+configurations {
+    luaRuntime
+    luaRelocator
+}
+dependencies {
+    luaRuntime 'org.luaj:luaj-jse:3.0.1'
+    luaRelocator 'com.eed3si9n.jarjar:jarjar:1.14.1'
+}
+
+// Exclude the upstream launchers and script engine service from the mod.
+def vm = tasks.register('luaVmJar', Jar) {
+    archiveFileName = 'lua-vm.jar'
+    destinationDirectory = layout.buildDirectory.dir('lua')
+    from({ zipTree(configurations.luaRuntime.singleFile) }) { include 'org/luaj/vm2/**' }
+}
+def privateJar = layout.buildDirectory.file('lua/aioa-lua.jar')
+def rules = file('gradle/private-lua.rules')
+def relocate = tasks.register('relocateLua', JavaExec) {
+    classpath = configurations.luaRelocator
+    mainClass = 'com.eed3si9n.jarjar.Main'
+    inputs.file(vm.flatMap { it.archiveFile })
+    inputs.file(rules)
+    outputs.file(privateJar)
+    args 'process', rules, vm.get().archiveFile.get().asFile, privateJar.get().asFile
+}
+
+subprojects {
+    plugins.withId('java') {
+        dependencies.add('implementation', files(privateJar).builtBy(relocate))
+        tasks.named('jar', Jar) {
+            dependsOn(relocate)
+            from({ zipTree(privateJar.get().asFile) }) { include 'com/flubburr/aioa/internal/luaj/**' }
+        }
+    }
+}

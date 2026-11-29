@@ -1,0 +1,1 @@
+rule org.luaj.** com.flubburr.aioa.internal.luaj.@1

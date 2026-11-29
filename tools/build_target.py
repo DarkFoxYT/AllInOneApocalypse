@@ -131,6 +131,8 @@ def prepare(game, selected):
     for name in ("gradlew", "gradlew.bat", "LICENSE"):
         shutil.copy2(ROOT / name, target / name)
     shutil.copytree(ROOT / "gradle/wrapper", target / "gradle/wrapper", dirs_exist_ok=True)
+    for name in ("private-lua.gradle", "private-lua.rules"):
+        shutil.copy2(ROOT / "gradle" / name, target / "gradle" / name)
     if modern:
         wrapper = target / "gradle/wrapper/gradle-wrapper.properties"
         write(wrapper, wrapper.read_text().replace("gradle-8.14-bin", "gradle-9.5.1-bin"))

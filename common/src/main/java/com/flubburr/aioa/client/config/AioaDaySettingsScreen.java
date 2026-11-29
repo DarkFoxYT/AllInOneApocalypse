@@ -21,6 +21,7 @@ final class AioaDaySettingsScreen extends AioaScrollableScreen {
     private boolean overworldOnly;
     private boolean requireDaytime;
     private boolean requireClearSky;
+    private boolean limitSpawnHeight;
     private boolean preventSunlightBurn;
     private boolean exportMobCatalog;
     private AioaConfig.ZombieVariantMode zombieVariantMode;
@@ -28,6 +29,8 @@ final class AioaDaySettingsScreen extends AioaScrollableScreen {
     private int spawnAttemptsPerPlayerValue;
     private int minSpawnDistanceValue;
     private int maxSpawnDistanceValue;
+    private int minHeightOffsetValue;
+    private int maxHeightOffsetValue;
     private int maxNearbyManagedMobsValue;
     private boolean rulesExpanded = false;
     private boolean tuningExpanded = false;
@@ -38,24 +41,20 @@ final class AioaDaySettingsScreen extends AioaScrollableScreen {
     private AioaScreenUtil.AioaSlider spawnAttemptsPerPlayer;
     private AioaScreenUtil.AioaSlider minSpawnDistance;
     private AioaScreenUtil.AioaSlider maxSpawnDistance;
+    private AioaScreenUtil.AioaSlider minHeightOffset;
+    private AioaScreenUtil.AioaSlider maxHeightOffset;
     private AioaScreenUtil.AioaSlider maxNearbyManagedMobs;
 
     AioaDaySettingsScreen(Screen parent, AioaConfig editableConfig) {
         super(Component.literal("Day Spawn Rules"));
         this.parent = parent;
         this.editableConfig = editableConfig;
-    }
-
-    @Override
-    protected void init() {
-        int contentTop = AioaScreenUtil.adaptiveContentTop(this.height, 76, 68, 110);
-        int contentBottom = AioaScreenUtil.adaptiveContentBottom(this.height, this.height - 68, 40, contentTop, 110);
-        this.resetScrollLayout(640, contentTop, contentBottom);
         AioaConfig.DaySurfaceSpawns config = this.editableConfig.daySurfaceSpawns;
         this.enabled = config.enabled;
         this.overworldOnly = config.overworldOnly;
         this.requireDaytime = config.requireDaytime;
         this.requireClearSky = config.requireClearSky;
+        this.limitSpawnHeight = config.limitSpawnHeight;
         this.preventSunlightBurn = config.preventSunlightBurn;
         this.exportMobCatalog = config.exportMobCatalog;
         this.zombieVariantMode = config.zombieVariantMode;
@@ -63,8 +62,16 @@ final class AioaDaySettingsScreen extends AioaScrollableScreen {
         this.spawnAttemptsPerPlayerValue = config.spawnAttemptsPerPlayer;
         this.minSpawnDistanceValue = config.minSpawnDistance;
         this.maxSpawnDistanceValue = config.maxSpawnDistance;
+        this.minHeightOffsetValue = config.minSpawnHeightOffset;
+        this.maxHeightOffsetValue = config.maxSpawnHeightOffset;
         this.maxNearbyManagedMobsValue = config.maxNearbyManagedMobs;
+    }
 
+    @Override
+    protected void init() {
+        int contentTop = AioaScreenUtil.adaptiveContentTop(this.height, 76, 68, 110);
+        int contentBottom = AioaScreenUtil.adaptiveContentBottom(this.height, this.height - 68, 40, contentTop, 110);
+        this.resetScrollLayout(640, contentTop, contentBottom);
         int centerX = this.width / 2;
         int width = this.panelWidth - 40;
         int y = 0;
@@ -111,6 +118,13 @@ final class AioaDaySettingsScreen extends AioaScrollableScreen {
         if (this.rulesExpanded) {
             y += step;
         }
+        this.ruleButtons.add(this.addScrollable(AioaScreenUtil.button(centerX - width / 2, 0, width, AioaScreenUtil.boolLabel("Limit spawn height relative to player", this.limitSpawnHeight), b -> {
+            this.limitSpawnHeight = !this.limitSpawnHeight;
+            b.setMessage(Component.literal(AioaScreenUtil.boolLabel("Limit spawn height relative to player", this.limitSpawnHeight)));
+        }), y));
+        if (this.rulesExpanded) {
+            y += step;
+        }
         this.ruleButtons.add(this.addScrollable(AioaScreenUtil.button(centerX - width / 2, 0, width, AioaScreenUtil.cycleLabel("Zombie age mode", this.zombieVariantMode), b -> {
             this.zombieVariantMode = AioaScreenUtil.next(this.zombieVariantMode, AioaConfig.ZombieVariantMode.values());
             b.setMessage(Component.literal(AioaScreenUtil.cycleLabel("Zombie age mode", this.zombieVariantMode)));
@@ -151,6 +165,17 @@ final class AioaDaySettingsScreen extends AioaScrollableScreen {
         y += this.tuningExpanded ? SLIDER_STACK_SPACING : 0;
         this.maxSpawnDistance = this.addScrollable(AioaScreenUtil.intSlider(sliderX, 0, sliderWidth, "Maximum distance", 16, 256, 1, this.maxSpawnDistanceValue, value -> this.maxSpawnDistanceValue = value), y);
         y += this.tuningExpanded ? SLIDER_STACK_SPACING : 0;
+        int limit = AioaConfig.DaySurfaceSpawns.MAX_HEIGHT_OFFSET;
+        this.minHeightOffset = this.addScrollable(AioaScreenUtil.intSlider(sliderX, 0, sliderWidth, "Lowest Y offset from player", -limit, limit, 1, this.minHeightOffsetValue, value -> {
+            this.minHeightOffsetValue = value;
+            if (value > this.maxHeightOffsetValue) this.maxHeightOffset.setSliderValue(value);
+        }), y);
+        y += this.tuningExpanded ? SLIDER_STACK_SPACING : 0;
+        this.maxHeightOffset = this.addScrollable(AioaScreenUtil.intSlider(sliderX, 0, sliderWidth, "Highest Y offset from player", -limit, limit, 1, this.maxHeightOffsetValue, value -> {
+            this.maxHeightOffsetValue = value;
+            if (value < this.minHeightOffsetValue) this.minHeightOffset.setSliderValue(value);
+        }), y);
+        y += this.tuningExpanded ? SLIDER_STACK_SPACING : 0;
         this.maxNearbyManagedMobs = this.addScrollable(AioaScreenUtil.intSlider(sliderX, 0, sliderWidth, "Nearby mob cap", 1, 256, 1, this.maxNearbyManagedMobsValue, value -> this.maxNearbyManagedMobsValue = value), y);
         y += this.tuningExpanded ? SLIDER_STACK_END_SPACING : 0;
 
@@ -162,6 +187,9 @@ final class AioaDaySettingsScreen extends AioaScrollableScreen {
             target.overworldOnly = this.overworldOnly;
             target.requireDaytime = this.requireDaytime;
             target.requireClearSky = this.requireClearSky;
+            target.limitSpawnHeight = this.limitSpawnHeight;
+            target.minSpawnHeightOffset = this.minHeightOffsetValue;
+            target.maxSpawnHeightOffset = this.maxHeightOffsetValue;
             target.preventSunlightBurn = this.preventSunlightBurn;
             target.zombieVariantMode = this.zombieVariantMode;
             target.removeBabyVariants = this.zombieVariantMode == AioaConfig.ZombieVariantMode.REGULAR_ONLY;
@@ -187,6 +215,8 @@ final class AioaDaySettingsScreen extends AioaScrollableScreen {
         this.setScrollableShown(this.spawnAttemptsPerPlayer, this.tuningExpanded);
         this.setScrollableShown(this.minSpawnDistance, this.tuningExpanded);
         this.setScrollableShown(this.maxSpawnDistance, this.tuningExpanded);
+        this.setScrollableShown(this.minHeightOffset, this.tuningExpanded);
+        this.setScrollableShown(this.maxHeightOffset, this.tuningExpanded);
         this.setScrollableShown(this.maxNearbyManagedMobs, this.tuningExpanded);
         this.updateScrollLayout();
     }

@@ -225,9 +225,9 @@
 --- a/common/src/main/java/com/flubburr/aioa/spawn/ApocalypseSpawnManager.java
 +++ b/common/src/main/java/com/flubburr/aioa/spawn/ApocalypseSpawnManager.java
 @@ -302,7 +302,7 @@
- 
-     private static int countNearbyManagedMobs(ServerLevel level, BlockPos center, int range, String instanceTag) {
-         AABB searchBox = new AABB(center).inflate(range);
+         double horizontal = settings.limitSpawnHeight ? (double) range + GROUP_SPREAD : range;
+         int vertical = settings.limitSpawnHeight ? Math.max(range, Math.max(-settings.minSpawnHeightOffset, settings.maxSpawnHeightOffset)) : range;
+         AABB searchBox = new AABB(center).inflate(horizontal, vertical, horizontal);
 -        return level.getEntitiesOfClass(Mob.class, searchBox, mob -> mob.getTags().contains(instanceTag)).size();
 +        return level.getEntitiesOfClass(Mob.class, searchBox, mob -> mob.entityTags().contains(instanceTag)).size();
      }

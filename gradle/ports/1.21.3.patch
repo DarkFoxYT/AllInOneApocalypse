@@ -416,15 +416,6 @@
          if (!AioaZombieBehaviour.applyVariantMode(mob, settings)) {
              return false;
          }
-@@ -247,7 +247,7 @@
- 
-     private static boolean isPotentialSpawnPosition(ServerLevel level, BlockPos spawnPosition, EntityType<?> entityType) {
-         BlockState state = level.getBlockState(spawnPosition);
--        if (SpawnPlacements.checkSpawnRules(entityType, level, MobSpawnType.EVENT, spawnPosition, level.getRandom())
-+        if (SpawnPlacements.isSpawnPositionOk(entityType, level, spawnPosition)
-                 && NaturalSpawner.isValidEmptySpawnBlock(level, spawnPosition, state, state.getFluidState(), entityType)) {
-             return true;
-         }
 @@ -275,7 +275,7 @@
          }
  

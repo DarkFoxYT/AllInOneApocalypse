@@ -82,6 +82,15 @@ public final class AioaMidnightConfig extends MidnightConfig {
     @Entry(category = DAY_CATEGORY, min = 16, max = 256)
     public static int max_spawn_distance = 56;
 
+    @Entry(category = DAY_CATEGORY)
+    public static boolean limit_spawn_height = false;
+
+    @Entry(category = DAY_CATEGORY, min = -AioaConfig.DaySurfaceSpawns.MAX_HEIGHT_OFFSET, max = AioaConfig.DaySurfaceSpawns.MAX_HEIGHT_OFFSET)
+    public static int min_spawn_height_offset = -8;
+
+    @Entry(category = DAY_CATEGORY, min = -AioaConfig.DaySurfaceSpawns.MAX_HEIGHT_OFFSET, max = AioaConfig.DaySurfaceSpawns.MAX_HEIGHT_OFFSET)
+    public static int max_spawn_height_offset = 8;
+
     @Entry(category = DAY_CATEGORY, min = 1, max = 256)
     public static int max_nearby_managed_mobs = 20;
 
@@ -159,6 +168,9 @@ public final class AioaMidnightConfig extends MidnightConfig {
         spawn_attempts_per_player = config.daySurfaceSpawns.spawnAttemptsPerPlayer;
         min_spawn_distance = config.daySurfaceSpawns.minSpawnDistance;
         max_spawn_distance = config.daySurfaceSpawns.maxSpawnDistance;
+        limit_spawn_height = config.daySurfaceSpawns.limitSpawnHeight;
+        min_spawn_height_offset = config.daySurfaceSpawns.minSpawnHeightOffset;
+        max_spawn_height_offset = config.daySurfaceSpawns.maxSpawnHeightOffset;
         max_nearby_managed_mobs = config.daySurfaceSpawns.maxNearbyManagedMobs;
         allowed_biome_ids = safeList(config.daySurfaceSpawns.allowedBiomeIds);
         spawn_pool_entries = safeList(config.daySurfaceSpawns.spawnPoolEntries);
@@ -204,6 +216,9 @@ public final class AioaMidnightConfig extends MidnightConfig {
         config.daySurfaceSpawns.spawnAttemptsPerPlayer = spawn_attempts_per_player;
         config.daySurfaceSpawns.minSpawnDistance = min_spawn_distance;
         config.daySurfaceSpawns.maxSpawnDistance = max_spawn_distance;
+        config.daySurfaceSpawns.limitSpawnHeight = limit_spawn_height;
+        config.daySurfaceSpawns.minSpawnHeightOffset = min_spawn_height_offset;
+        config.daySurfaceSpawns.maxSpawnHeightOffset = max_spawn_height_offset;
         config.daySurfaceSpawns.maxNearbyManagedMobs = max_nearby_managed_mobs;
         config.daySurfaceSpawns.allowedBiomeIds = safeList(allowed_biome_ids);
         config.daySurfaceSpawns.spawnPoolEntries = safeList(spawn_pool_entries);

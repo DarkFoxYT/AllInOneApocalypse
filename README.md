@@ -44,6 +44,12 @@ The editor includes sensing, timing, conditions, variables, movement, rotation, 
 
 To select a world mob, leave the editor's selection mode and **right-click the mob**. This avoids accidental selection through the UI.
 
+## Player-relative spawn heights
+
+In **Day Spawn Rules → Rules and filters**, enable **Limit spawn height relative to player**. Set the lowest and highest Y offsets under **Spawn pacing sliders**. The offsets are inclusive and follow each player's feet. For example, `-4` and `8` let AIOA spawn mobs from four blocks below the player to eight blocks above. Set both to `0` to use only the player's block Y.
+
+Turn off **Require open sky** to include floors inside buildings. The height limit is off by default. In `config/aioa.json`, the `daySurfaceSpawns` section contains `limitSpawnHeight`, `minSpawnHeightOffset`, and `maxSpawnHeightOffset`.
+
 ## Creative Spawn Studio
 
 Press **F6** or open Spawn Studio from AIOA's configuration screen. Creative players can spawn a chosen mob with controls such as:

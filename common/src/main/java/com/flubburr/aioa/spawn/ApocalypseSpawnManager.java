@@ -31,6 +31,9 @@ import java.util.Optional;
 
 public final class ApocalypseSpawnManager {
 
+    private static final int GROUP_SPREAD = 4;
+    private static final int MAX_HEIGHT_CHECKS_PER_COLUMN = 32;
+
     private ApocalypseSpawnManager() {
     }
 
@@ -60,7 +63,7 @@ public final class ApocalypseSpawnManager {
             }
 
             String instanceTag = AioaConstants.INSTANCE_TAG_PREFIX + player.getUUID();
-            int nearbyManaged = countNearbyManagedMobs(level, player.blockPosition(), settings.maxSpawnDistance, instanceTag);
+            int nearbyManaged = countNearbyManagedMobs(level, player.blockPosition(), settings, instanceTag);
             if (nearbyManaged >= settings.maxNearbyManagedMobs) {
                 continue;
             }
@@ -76,7 +79,7 @@ public final class ApocalypseSpawnManager {
                     continue;
                 }
 
-                nearbyManaged += spawnGroup(level, basePosition, chosenEntry, settings, level.getRandom(), instanceTag, settings.maxNearbyManagedMobs - nearbyManaged);
+                nearbyManaged += spawnGroup(level, player, basePosition, chosenEntry, settings, level.getRandom(), instanceTag, settings.maxNearbyManagedMobs - nearbyManaged);
             }
         }
     }
@@ -152,33 +155,56 @@ public final class ApocalypseSpawnManager {
         for (int attempt = 0; attempt < 32; attempt++) {
             int x = player.getBlockX() + randomOffset(random, settings.minSpawnDistance, settings.maxSpawnDistance);
             int z = player.getBlockZ() + randomOffset(random, settings.minSpawnDistance, settings.maxSpawnDistance);
-            if (!level.hasChunk(x >> 4, z >> 4)) continue;
-            BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-
-            if (!level.getWorldBorder().isWithinBounds(surface)) {
-                continue;
+            BlockPos pos = findInColumn(level, x, z, player.getBlockY() + settings.minSpawnHeightOffset,
+                    player.getBlockY() + settings.maxSpawnHeightOffset, entityType, settings, random);
+            if (pos != null && player.distanceToSqr(Vec3.atBottomCenterOf(pos)) >= (double) settings.minSpawnDistance * settings.minSpawnDistance) {
+                return pos;
             }
-            if (settings.requireClearSky && !level.canSeeSky(surface)) {
-                continue;
-            }
-            if (!isAllowedBiome(level, surface, settings)) {
-                continue;
-            }
-            if (player.distanceToSqr(Vec3.atBottomCenterOf(surface)) < (double) (settings.minSpawnDistance * settings.minSpawnDistance)) {
-                continue;
-            }
-            if (!isPotentialSpawnPosition(level, surface, entityType)) {
-                continue;
-            }
-
-            return surface;
         }
 
         return null;
     }
 
+    private static BlockPos findInColumn(ServerLevel level, int x, int z, int minY, int maxY,
+                                         EntityType<?> type, AioaConfig.DaySurfaceSpawns settings, RandomSource random) {
+        BlockPos column = new BlockPos(x, 0, z);
+        if (!level.hasChunk(x >> 4, z >> 4) || !level.getWorldBorder().isWithinBounds(column)) {
+            return null;
+        }
+        BlockPos surface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+        if (!settings.limitSpawnHeight) {
+            return isAllowedPosition(level, surface, type, settings) ? surface : null;
+        }
+
+        int bottom = level.dimensionType().minY();
+        minY = Math.max(minY, bottom);
+        maxY = Math.min(maxY, Math.min(surface.getY(), bottom + level.dimensionType().height() - 1));
+        if (minY > maxY) {
+            return null;
+        }
+        // Start at a random height so lower floors also get picked in a multi-storey building.
+        int y = Mth.nextInt(random, minY, maxY);
+        int checks = Math.min(maxY - minY + 1, MAX_HEIGHT_CHECKS_PER_COLUMN);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < checks; i++) {
+            pos.set(x, y, z);
+            if (isAllowedPosition(level, pos, type, settings)) {
+                return pos.immutable();
+            }
+            y = y == minY ? maxY : y - 1;
+        }
+        return null;
+    }
+
+    private static boolean isAllowedPosition(ServerLevel level, BlockPos pos, EntityType<?> type, AioaConfig.DaySurfaceSpawns settings) {
+        return (!settings.requireClearSky || level.canSeeSky(pos))
+                && isPotentialSpawnPosition(level, pos, type)
+                && isAllowedBiome(level, pos, settings);
+    }
+
     private static int spawnGroup(
             ServerLevel level,
+            ServerPlayer player,
             BlockPos basePosition,
             ResolvedSpawnEntry resolvedEntry,
             AioaConfig.DaySurfaceSpawns settings,
@@ -187,13 +213,15 @@ public final class ApocalypseSpawnManager {
     ) {
         int groupSize = Mth.nextInt(random, resolvedEntry.entry().minGroupSize(), resolvedEntry.entry().maxGroupSize());
         int spawned = 0;
+        int minY = Math.max(player.getBlockY() + settings.minSpawnHeightOffset, basePosition.getY() - GROUP_SPREAD);
+        int maxY = Math.min(player.getBlockY() + settings.maxSpawnHeightOffset, basePosition.getY() + GROUP_SPREAD);
 
         for (int index = 0; index < Math.min(groupSize, remainingCapacity); index++) {
             for (int retry = 0; retry < Math.min(4, remainingCapacity); retry++) {
-                int x = basePosition.getX() + random.nextInt(9) - 4;
-                int z = basePosition.getZ() + random.nextInt(9) - 4;
-                if (!level.hasChunk(x >> 4, z >> 4)) continue;
-                BlockPos spawnPosition = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+                int x = basePosition.getX() + Mth.nextInt(random, -GROUP_SPREAD, GROUP_SPREAD);
+                int z = basePosition.getZ() + Mth.nextInt(random, -GROUP_SPREAD, GROUP_SPREAD);
+                BlockPos spawnPosition = settings.limitSpawnHeight && index == 0 && retry == 0 ? basePosition
+                        : findInColumn(level, x, z, minY, maxY, resolvedEntry.entityType(), settings, random);
 
                 if (trySpawn(level, spawnPosition, resolvedEntry.entityType(), settings, random, instanceTag)) {
                     spawned++;
@@ -213,7 +241,7 @@ public final class ApocalypseSpawnManager {
             RandomSource random,
             String instanceTag
     ) {
-        if (!isPotentialSpawnPosition(level, spawnPosition, entityType)) {
+        if (spawnPosition == null) {
             return false;
         }
 
@@ -301,8 +329,11 @@ public final class ApocalypseSpawnManager {
         return false;
     }
 
-    private static int countNearbyManagedMobs(ServerLevel level, BlockPos center, int range, String instanceTag) {
-        AABB searchBox = new AABB(center).inflate(range);
+    private static int countNearbyManagedMobs(ServerLevel level, BlockPos center, AioaConfig.DaySurfaceSpawns settings, String instanceTag) {
+        int range = settings.maxSpawnDistance;
+        double horizontal = settings.limitSpawnHeight ? (double) range + GROUP_SPREAD : range;
+        int vertical = settings.limitSpawnHeight ? Math.max(range, Math.max(-settings.minSpawnHeightOffset, settings.maxSpawnHeightOffset)) : range;
+        AABB searchBox = new AABB(center).inflate(horizontal, vertical, horizontal);
         return level.getEntitiesOfClass(Mob.class, searchBox, mob -> mob.getTags().contains(instanceTag)).size();
     }
 
